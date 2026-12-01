@@ -9,7 +9,7 @@ import (
 	"github.com/vladislav-koval/url-shortener/internal/platform/logger"
 	"github.com/vladislav-koval/url-shortener/internal/platform/transport/http/request"
 	"github.com/vladislav-koval/url-shortener/internal/platform/transport/http/response"
-	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/service"
+	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/domain"
 )
 
 func (h *Handler) GetLinkAnalytics(w http.ResponseWriter, r *http.Request) {
@@ -53,7 +53,7 @@ func (h *Handler) GetLinkAnalytics(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	analytics, err := h.statsService.GetLinkAnalytics(r.Context(), service.GetLinkAnalyticsQuery{
+	analytics, err := h.statsService.GetLinkAnalytics(r.Context(), domain.GetLinkAnalyticsQuery{
 		ShortCode:   shortCode,
 		From:        *from,
 		To:          toValue,

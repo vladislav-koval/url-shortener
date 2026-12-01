@@ -14,13 +14,13 @@ type Service struct {
 
 type Repository interface {
 	CountByShortCodes(ctx context.Context, shortCodes []string) ([]domain.LinkClickCount, error)
-	GetCities(ctx context.Context, shortCode string, from time.Time, to time.Time) (Breakdown, error)
-	GetCountries(ctx context.Context, shortCode string, from time.Time, to time.Time) (Breakdown, error)
-	GetDevices(ctx context.Context, shortCode string, from time.Time, to time.Time) (Breakdown, error)
-	GetOperatingSystems(ctx context.Context, shortCode string, from time.Time, to time.Time) (Breakdown, error)
-	GetBrowsers(ctx context.Context, shortCode string, from time.Time, to time.Time) (Breakdown, error)
-	GetReferers(ctx context.Context, shortCode string, from time.Time, to time.Time) (Breakdown, error)
-	GetTimeline(ctx context.Context, shortCode string, from time.Time, to time.Time, duration time.Duration) ([]TimelinePoint, error)
+	GetCities(ctx context.Context, shortCode string, from time.Time, to time.Time) (domain.Breakdown, error)
+	GetCountries(ctx context.Context, shortCode string, from time.Time, to time.Time) (domain.Breakdown, error)
+	GetDevices(ctx context.Context, shortCode string, from time.Time, to time.Time) (domain.Breakdown, error)
+	GetOperatingSystems(ctx context.Context, shortCode string, from time.Time, to time.Time) (domain.Breakdown, error)
+	GetBrowsers(ctx context.Context, shortCode string, from time.Time, to time.Time) (domain.Breakdown, error)
+	GetReferers(ctx context.Context, shortCode string, from time.Time, to time.Time) (domain.Breakdown, error)
+	GetTimeline(ctx context.Context, shortCode string, from time.Time, to time.Time, duration time.Duration) ([]domain.TimelinePoint, error)
 }
 
 func NewService(repository Repository) *Service {

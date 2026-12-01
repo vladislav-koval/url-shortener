@@ -42,6 +42,26 @@ func (m *MockAnalyticsServiceClient) EXPECT() *MockAnalyticsServiceClientMockRec
 	return m.recorder
 }
 
+// GetLinkAnalytics mocks base method.
+func (m *MockAnalyticsServiceClient) GetLinkAnalytics(ctx context.Context, in *analyticsv1.GetLinkAnalyticsRequest, opts ...grpc.CallOption) (*analyticsv1.GetLinkAnalyticsResponse, error) {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, in}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "GetLinkAnalytics", varargs...)
+	ret0, _ := ret[0].(*analyticsv1.GetLinkAnalyticsResponse)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetLinkAnalytics indicates an expected call of GetLinkAnalytics.
+func (mr *MockAnalyticsServiceClientMockRecorder) GetLinkAnalytics(ctx, in any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, in}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLinkAnalytics", reflect.TypeOf((*MockAnalyticsServiceClient)(nil).GetLinkAnalytics), varargs...)
+}
+
 // GetLinkClickCounts mocks base method.
 func (m *MockAnalyticsServiceClient) GetLinkClickCounts(ctx context.Context, in *analyticsv1.GetLinkClickCountsRequest, opts ...grpc.CallOption) (*analyticsv1.GetLinkClickCountsResponse, error) {
 	m.ctrl.T.Helper()

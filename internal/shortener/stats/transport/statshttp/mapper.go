@@ -4,37 +4,37 @@ import (
 	"fmt"
 
 	"github.com/vladislav-koval/url-shortener/internal/platform/apperrors"
-	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/service"
+	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/domain"
 )
 
-func parseGranularity(value string) (service.Granularity, error) {
+func parseGranularity(value string) (domain.Granularity, error) {
 	switch value {
 	case "", "auto":
-		return service.GranularityAuto, nil
+		return domain.GranularityAuto, nil
 
 	case "5m":
-		return service.Granularity5Minutes, nil
+		return domain.Granularity5Minutes, nil
 
 	case "15m":
-		return service.Granularity15Minutes, nil
+		return domain.Granularity15Minutes, nil
 
 	case "30m":
-		return service.Granularity30Minutes, nil
+		return domain.Granularity30Minutes, nil
 
 	case "1h":
-		return service.Granularity1Hour, nil
+		return domain.Granularity1Hour, nil
 
 	case "6h":
-		return service.Granularity6Hours, nil
+		return domain.Granularity6Hours, nil
 
 	case "12h":
-		return service.Granularity12Hours, nil
+		return domain.Granularity12Hours, nil
 
 	case "1d":
-		return service.Granularity1Day, nil
+		return domain.Granularity1Day, nil
 
 	case "7d":
-		return service.Granularity7Days, nil
+		return domain.Granularity7Days, nil
 
 	default:
 		return "", fmt.Errorf(

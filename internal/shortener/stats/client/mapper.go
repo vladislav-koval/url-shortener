@@ -2,87 +2,87 @@ package client
 
 import (
 	analyticsv1 "github.com/vladislav-koval/url-shortener/api/gen/analytics/v1"
-	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/service"
+	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/domain"
 )
 
-func toProtoGranularity(g service.Granularity) analyticsv1.Granularity {
+func toProtoGranularity(g domain.Granularity) analyticsv1.Granularity {
 	switch g {
-	case service.GranularityAuto:
+	case domain.GranularityAuto:
 		return analyticsv1.Granularity_GRANULARITY_AUTO
-	case service.Granularity5Minutes:
+	case domain.Granularity5Minutes:
 		return analyticsv1.Granularity_GRANULARITY_5_MINUTES
-	case service.Granularity15Minutes:
+	case domain.Granularity15Minutes:
 		return analyticsv1.Granularity_GRANULARITY_15_MINUTES
-	case service.Granularity30Minutes:
+	case domain.Granularity30Minutes:
 		return analyticsv1.Granularity_GRANULARITY_30_MINUTES
-	case service.Granularity1Hour:
+	case domain.Granularity1Hour:
 		return analyticsv1.Granularity_GRANULARITY_1_HOUR
-	case service.Granularity6Hours:
+	case domain.Granularity6Hours:
 		return analyticsv1.Granularity_GRANULARITY_6_HOURS
-	case service.Granularity12Hours:
+	case domain.Granularity12Hours:
 		return analyticsv1.Granularity_GRANULARITY_12_HOURS
-	case service.Granularity1Day:
+	case domain.Granularity1Day:
 		return analyticsv1.Granularity_GRANULARITY_1_DAY
-	case service.Granularity7Days:
+	case domain.Granularity7Days:
 		return analyticsv1.Granularity_GRANULARITY_7_DAYS
 	default:
 		return analyticsv1.Granularity_GRANULARITY_UNSPECIFIED
 	}
 }
 
-func toServiceBreakdown(b *analyticsv1.Breakdown) service.Breakdown {
+func toDomainBreakdown(b *analyticsv1.Breakdown) domain.Breakdown {
 	if b == nil {
-		return service.Breakdown{}
+		return domain.Breakdown{}
 	}
 
-	items := make([]service.BreakdownItem, 0, len(b.Items))
+	items := make([]domain.BreakdownItem, 0, len(b.Items))
 
 	for _, item := range b.Items {
 		if item == nil {
 			continue
 		}
 
-		items = append(items, service.BreakdownItem{
-			Type:   toServiceBreakdownItemType(item.GetType()),
+		items = append(items, domain.BreakdownItem{
+			Type:   toDomainBreakdownItemType(item.GetType()),
 			Value:  item.GetValue(),
 			Clicks: int(item.GetClicks()),
 		})
 	}
 
-	return service.Breakdown{
+	return domain.Breakdown{
 		Items: items,
 	}
 }
 
-func toServiceBreakdownItemType(
+func toDomainBreakdownItemType(
 	t analyticsv1.BreakdownItemType,
-) service.BreakdownItemType {
+) domain.BreakdownItemType {
 	switch t {
 	case analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_VALUE:
-		return service.BreakdownItemValue
+		return domain.BreakdownItemValue
 
 	case analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_OTHER:
-		return service.BreakdownItemOther
+		return domain.BreakdownItemOther
 
 	case analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_UNKNOWN:
-		return service.BreakdownItemUnknown
+		return domain.BreakdownItemUnknown
 
 	default:
 		return ""
 	}
 }
 
-func toServiceTimeline(
+func toDomainTimeline(
 	timeline []*analyticsv1.TimelinePoint,
-) []service.TimelinePoint {
-	result := make([]service.TimelinePoint, 0, len(timeline))
+) []domain.TimelinePoint {
+	result := make([]domain.TimelinePoint, 0, len(timeline))
 
 	for _, point := range timeline {
 		if point == nil {
 			continue
 		}
 
-		result = append(result, service.TimelinePoint{
+		result = append(result, domain.TimelinePoint{
 			BucketStart: point.GetBucketStart().AsTime(),
 			Clicks:      int(point.GetClicks()),
 		})
@@ -91,15 +91,15 @@ func toServiceTimeline(
 	return result
 }
 
-func analyticsFromProto(analytics *analyticsv1.GetLinkAnalyticsResponse) service.GetLinkAnalyticsResult {
-	return service.GetLinkAnalyticsResult{
+func analyticsFromProto(analytics *analyticsv1.GetLinkAnalyticsResponse) domain.GetLinkAnalyticsResult {
+	return domain.GetLinkAnalyticsResult{
 		TotalClicks:      int(analytics.TotalClicks),
-		Timeline:         toServiceTimeline(analytics.Timeline),
-		Countries:        toServiceBreakdown(analytics.Countries),
-		Cities:           toServiceBreakdown(analytics.Cities),
-		Devices:          toServiceBreakdown(analytics.Devices),
-		OperatingSystems: toServiceBreakdown(analytics.OperatingSystems),
-		Browsers:         toServiceBreakdown(analytics.Browsers),
-		Referrers:        toServiceBreakdown(analytics.Referrers),
+		Timeline:         toDomainTimeline(analytics.Timeline),
+		Countries:        toDomainBreakdown(analytics.Countries),
+		Cities:           toDomainBreakdown(analytics.Cities),
+		Devices:          toDomainBreakdown(analytics.Devices),
+		OperatingSystems: toDomainBreakdown(analytics.OperatingSystems),
+		Browsers:         toDomainBreakdown(analytics.Browsers),
+		Referrers:        toDomainBreakdown(analytics.Referrers),
 	}
 }

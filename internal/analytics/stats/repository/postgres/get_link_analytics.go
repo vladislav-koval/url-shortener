@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/service"
+	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/domain"
 	"github.com/vladislav-koval/url-shortener/internal/platform/repository/postgres/pool"
 )
 
@@ -34,7 +34,7 @@ func (r *Repository) GetCities(
 	shortCode string,
 	from time.Time,
 	to time.Time,
-) (service.Breakdown, error) {
+) (domain.Breakdown, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -99,17 +99,17 @@ func (r *Repository) GetCities(
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to)
 
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("query cities analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("query cities analytics: %w", err)
 	}
 	defer rows.Close()
 
 	breakdownItems, err := rowsToBreakdownItemRows(rows)
 
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("failed to scan cities: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("failed to scan cities: %w", err)
 	}
 
-	return toServiceBreakdown(breakdownItems), nil
+	return toDomainBreakdown(breakdownItems), nil
 }
 
 func (r *Repository) GetCountries(
@@ -117,7 +117,7 @@ func (r *Repository) GetCountries(
 	shortCode string,
 	from time.Time,
 	to time.Time,
-) (service.Breakdown, error) {
+) (domain.Breakdown, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -177,17 +177,17 @@ func (r *Repository) GetCountries(
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to)
 
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("query countries analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("query countries analytics: %w", err)
 	}
 	defer rows.Close()
 
 	breakdownItems, err := rowsToBreakdownItemRows(rows)
 
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("failed to scan countries: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("failed to scan countries: %w", err)
 	}
 
-	return toServiceBreakdown(breakdownItems), nil
+	return toDomainBreakdown(breakdownItems), nil
 }
 
 func (r *Repository) GetDevices(
@@ -195,7 +195,7 @@ func (r *Repository) GetDevices(
 	shortCode string,
 	from time.Time,
 	to time.Time,
-) (service.Breakdown, error) {
+) (domain.Breakdown, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -225,16 +225,16 @@ func (r *Repository) GetDevices(
 
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("query device_type analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("query device_type analytics: %w", err)
 	}
 	defer rows.Close()
 
 	breakdownItems, err := rowsToBreakdownItemRows(rows)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("failed to scan devices: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("failed to scan devices: %w", err)
 	}
 
-	return toServiceBreakdown(breakdownItems), nil
+	return toDomainBreakdown(breakdownItems), nil
 }
 
 func (r *Repository) GetOperatingSystems(
@@ -242,7 +242,7 @@ func (r *Repository) GetOperatingSystems(
 	shortCode string,
 	from time.Time,
 	to time.Time,
-) (service.Breakdown, error) {
+) (domain.Breakdown, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -301,16 +301,16 @@ func (r *Repository) GetOperatingSystems(
 
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("query os analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("query os analytics: %w", err)
 	}
 	defer rows.Close()
 
 	breakdownItems, err := rowsToBreakdownItemRows(rows)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("failed to scan os analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("failed to scan os analytics: %w", err)
 	}
 
-	return toServiceBreakdown(breakdownItems), nil
+	return toDomainBreakdown(breakdownItems), nil
 }
 
 func (r *Repository) GetBrowsers(
@@ -318,7 +318,7 @@ func (r *Repository) GetBrowsers(
 	shortCode string,
 	from time.Time,
 	to time.Time,
-) (service.Breakdown, error) {
+) (domain.Breakdown, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -377,16 +377,16 @@ func (r *Repository) GetBrowsers(
 
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("query browsers analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("query browsers analytics: %w", err)
 	}
 	defer rows.Close()
 
 	breakdownItems, err := rowsToBreakdownItemRows(rows)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("failed to scan browsers analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("failed to scan browsers analytics: %w", err)
 	}
 
-	return toServiceBreakdown(breakdownItems), nil
+	return toDomainBreakdown(breakdownItems), nil
 }
 
 func (r *Repository) GetReferers(
@@ -394,7 +394,7 @@ func (r *Repository) GetReferers(
 	shortCode string,
 	from time.Time,
 	to time.Time,
-) (service.Breakdown, error) {
+) (domain.Breakdown, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
@@ -453,16 +453,16 @@ func (r *Repository) GetReferers(
 
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("query referer analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("query referer analytics: %w", err)
 	}
 	defer rows.Close()
 
 	breakdownItems, err := rowsToBreakdownItemRows(rows)
 	if err != nil {
-		return service.Breakdown{}, fmt.Errorf("failed to scan referer analytics: %w", err)
+		return domain.Breakdown{}, fmt.Errorf("failed to scan referer analytics: %w", err)
 	}
 
-	return toServiceBreakdown(breakdownItems), nil
+	return toDomainBreakdown(breakdownItems), nil
 }
 
 func (r *Repository) GetTimeline(
@@ -471,15 +471,22 @@ func (r *Repository) GetTimeline(
 	from time.Time,
 	to time.Time,
 	duration time.Duration,
-) ([]service.TimelinePoint, error) {
+) ([]domain.TimelinePoint, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.pool.OpTimeout())
 	defer cancel()
 
 	query := `
 		WITH buckets AS (
+		    -- Верхняя граница — $3 - 1 микросекунда, не $3 - ширина бакета: сохраняет
+		    -- полуоткрытый диапазон [from, to) и всегда даёт ровно ceil((to-from)/width)
+		    -- бакетов, включая последний неполный. С "$3 - width" последний неполный
+		    -- бакет терялся целиком (а при периоде короче одного бакета generate_series
+		    -- вообще не генерировал ни одной строки — верхняя граница уходила раньше
+		    -- нижней) — клики из него тихо выпадали из таймлайна, хотя учитывались в
+		    -- TotalClicks. Проверено вживую на реальном Postgres.
 		    SELECT generate_series(
 		        $2::timestamptz,
-		        $3::timestamptz - $4 * INTERVAL '1 microsecond',
+		        $3::timestamptz - INTERVAL '1 microsecond',
 		        $4 * INTERVAL '1 microsecond'
 		    ) AS bucket_start
 		),
@@ -507,7 +514,7 @@ func (r *Repository) GetTimeline(
 
 	rows, err := r.pool.Query(ctx, query, shortCode, from, to, duration.Microseconds())
 	if err != nil {
-		return []service.TimelinePoint{}, fmt.Errorf("query timeline analytics: %w", err)
+		return []domain.TimelinePoint{}, fmt.Errorf("query timeline analytics: %w", err)
 	}
 	defer rows.Close()
 
@@ -517,15 +524,15 @@ func (r *Repository) GetTimeline(
 		var row timelineRow
 
 		if err := rows.Scan(&row.bucketStart, &row.clicks); err != nil {
-			return []service.TimelinePoint{}, fmt.Errorf("failed to scan timeline rows: %w", err)
+			return []domain.TimelinePoint{}, fmt.Errorf("failed to scan timeline rows: %w", err)
 		}
 
 		timelineRows = append(timelineRows, row)
 	}
 
 	if err := rows.Err(); err != nil {
-		return []service.TimelinePoint{}, fmt.Errorf("next timeline rows: %w", err)
+		return []domain.TimelinePoint{}, fmt.Errorf("next timeline rows: %w", err)
 	}
 
-	return toServiceTimeline(timelineRows), nil
+	return toDomainTimeline(timelineRows), nil
 }

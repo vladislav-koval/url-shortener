@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/domain"
-	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/service"
 )
 
 type statRow struct {
@@ -23,7 +22,7 @@ func rowsLinkClickCountToDomain(rows []statRow) []domain.LinkClickCount {
 }
 
 type breakdownItemRow struct {
-	breakdownType service.BreakdownItemType
+	breakdownType domain.BreakdownItemType
 	value         string
 	clicks        int
 }
@@ -33,27 +32,27 @@ type timelineRow struct {
 	clicks      int
 }
 
-func toServiceBreakdown(rows []breakdownItemRow) service.Breakdown {
-	breakdownItems := make([]service.BreakdownItem, len(rows))
+func toDomainBreakdown(rows []breakdownItemRow) domain.Breakdown {
+	breakdownItems := make([]domain.BreakdownItem, len(rows))
 
 	for i, row := range rows {
-		breakdownItems[i] = service.BreakdownItem{
+		breakdownItems[i] = domain.BreakdownItem{
 			Type:   row.breakdownType,
 			Value:  row.value,
 			Clicks: row.clicks,
 		}
 	}
 
-	return service.Breakdown{
+	return domain.Breakdown{
 		Items: breakdownItems,
 	}
 }
 
-func toServiceTimeline(rows []timelineRow) []service.TimelinePoint {
-	timelinePoints := make([]service.TimelinePoint, len(rows))
+func toDomainTimeline(rows []timelineRow) []domain.TimelinePoint {
+	timelinePoints := make([]domain.TimelinePoint, len(rows))
 
 	for i, row := range rows {
-		timelinePoints[i] = service.TimelinePoint{
+		timelinePoints[i] = domain.TimelinePoint{
 			BucketStart: row.bucketStart,
 			Clicks:      row.clicks,
 		}

@@ -9,16 +9,16 @@ import (
 	"github.com/vladislav-koval/url-shortener/internal/platform/transport/http/middleware"
 	"github.com/vladislav-koval/url-shortener/internal/platform/transport/http/server"
 	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/domain"
-	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/service"
 )
 
 type Handler struct {
 	statsService Service
 }
 
+//go:generate mockgen -source=./handler.go -destination=mocks/mock_service.go -package=mocks
 type Service interface {
 	GetLinkStats(ctx context.Context, userID uuid.UUID, pagination pagination.Pagination) (domain.LinkStatsPage, error)
-	GetLinkAnalytics(ctx context.Context, query service.GetLinkAnalyticsQuery, userID uuid.UUID) (service.GetLinkAnalyticsResult, error)
+	GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery, userID uuid.UUID) (domain.GetLinkAnalyticsResult, error)
 }
 
 func NewHTTPHandler(s Service) *Handler {

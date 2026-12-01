@@ -4,12 +4,12 @@ import (
 	"fmt"
 
 	"github.com/vladislav-koval/url-shortener/api/gen/analytics/v1"
-	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/service"
+	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/domain"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
 func toGetLinkAnalyticsResponse(
-	result service.GetLinkAnalyticsResult,
+	result domain.GetLinkAnalyticsResult,
 ) *analyticsv1.GetLinkAnalyticsResponse {
 	timeline := make([]*analyticsv1.TimelinePoint, 0, len(result.Timeline))
 
@@ -32,7 +32,7 @@ func toGetLinkAnalyticsResponse(
 	}
 }
 
-func toBreakdown(b service.Breakdown) *analyticsv1.Breakdown {
+func toBreakdown(b domain.Breakdown) *analyticsv1.Breakdown {
 	items := make([]*analyticsv1.BreakdownItem, 0, len(b.Items))
 
 	for _, item := range b.Items {
@@ -48,15 +48,15 @@ func toBreakdown(b service.Breakdown) *analyticsv1.Breakdown {
 	}
 }
 
-func toProtoBreakdownItemType(t service.BreakdownItemType) analyticsv1.BreakdownItemType {
+func toProtoBreakdownItemType(t domain.BreakdownItemType) analyticsv1.BreakdownItemType {
 	switch t {
-	case service.BreakdownItemValue:
+	case domain.BreakdownItemValue:
 		return analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_VALUE
 
-	case service.BreakdownItemOther:
+	case domain.BreakdownItemOther:
 		return analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_OTHER
 
-	case service.BreakdownItemUnknown:
+	case domain.BreakdownItemUnknown:
 		return analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_UNKNOWN
 
 	default:
@@ -64,37 +64,37 @@ func toProtoBreakdownItemType(t service.BreakdownItemType) analyticsv1.Breakdown
 	}
 }
 
-func toServiceGranularity(
+func toDomainGranularity(
 	g analyticsv1.Granularity,
-) (service.Granularity, error) {
+) (domain.Granularity, error) {
 	switch g {
 	case analyticsv1.Granularity_GRANULARITY_UNSPECIFIED,
 		analyticsv1.Granularity_GRANULARITY_AUTO:
-		return service.GranularityAuto, nil
+		return domain.GranularityAuto, nil
 
 	case analyticsv1.Granularity_GRANULARITY_5_MINUTES:
-		return service.Granularity5Minutes, nil
+		return domain.Granularity5Minutes, nil
 
 	case analyticsv1.Granularity_GRANULARITY_15_MINUTES:
-		return service.Granularity15Minutes, nil
+		return domain.Granularity15Minutes, nil
 
 	case analyticsv1.Granularity_GRANULARITY_30_MINUTES:
-		return service.Granularity30Minutes, nil
+		return domain.Granularity30Minutes, nil
 
 	case analyticsv1.Granularity_GRANULARITY_1_HOUR:
-		return service.Granularity1Hour, nil
+		return domain.Granularity1Hour, nil
 
 	case analyticsv1.Granularity_GRANULARITY_6_HOURS:
-		return service.Granularity6Hours, nil
+		return domain.Granularity6Hours, nil
 
 	case analyticsv1.Granularity_GRANULARITY_12_HOURS:
-		return service.Granularity12Hours, nil
+		return domain.Granularity12Hours, nil
 
 	case analyticsv1.Granularity_GRANULARITY_1_DAY:
-		return service.Granularity1Day, nil
+		return domain.Granularity1Day, nil
 
 	case analyticsv1.Granularity_GRANULARITY_7_DAYS:
-		return service.Granularity7Days, nil
+		return domain.Granularity7Days, nil
 
 	default:
 		return "", fmt.Errorf("unsupported granularity: %d", g)

@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/domain"
-	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/service"
 )
 
 type ClickCount struct {
@@ -64,7 +63,7 @@ type BreakdownItem struct {
 }
 
 func serviceToResponse(
-	analytics service.GetLinkAnalyticsResult,
+	analytics domain.GetLinkAnalyticsResult,
 ) GetLinkAnalyticsResponse {
 	return GetLinkAnalyticsResponse{
 		TotalClicks:      analytics.TotalClicks,
@@ -79,7 +78,7 @@ func serviceToResponse(
 }
 
 func timelineToResponse(
-	timeline []service.TimelinePoint,
+	timeline []domain.TimelinePoint,
 ) []TimelinePoint {
 	result := make([]TimelinePoint, 0, len(timeline))
 
@@ -94,7 +93,7 @@ func timelineToResponse(
 }
 
 func breakdownToResponse(
-	breakdown service.Breakdown,
+	breakdown domain.Breakdown,
 ) Breakdown {
 	items := make([]BreakdownItem, 0, len(breakdown.Items))
 

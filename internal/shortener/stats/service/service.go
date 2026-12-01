@@ -21,7 +21,7 @@ type Repository interface {
 
 type GRPCClient interface {
 	GetClickCounts(ctx context.Context, shortCodes []string) ([]domain.LinkClickCount, error)
-	GetLinkAnalytics(ctx context.Context, query GetLinkAnalyticsQuery) (GetLinkAnalyticsResult, error)
+	GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.GetLinkAnalyticsResult, error)
 }
 
 func NewService(repository Repository, grpcClient GRPCClient) *Service {
