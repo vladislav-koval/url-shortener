@@ -17,6 +17,10 @@ const (
 	MaxTimelinePoints        = 500
 )
 
+// MaxAnalyticsDuration ограничивает длительность запрашиваемого периода независимо от
+// гранулярности (см. GetLinkAnalyticsQuery.Validate).
+const MaxAnalyticsDuration = 365 * 24 * time.Hour
+
 type Granularity string
 
 const (
@@ -36,13 +40,18 @@ const (
 // repository/postgres/get_link_analytics.go): последний неполный бакет считается за
 // целый. Обычное целочисленное деление duration/width — это floor, а не ceil, и даёт
 // число бакетов на 1 меньше фактического всякий раз, когда период не кратен ширине
-// бакета (что бывает почти всегда, т.к. to по умолчанию — time.Now(), ни к чему не
-// выровненный) — из-за этого границы "не больше 200/500 точек" пропускали ровно на
-// один неполный бакет больше, чем задумано.
+// бакета — из-за этого границы "не больше 200/500 точек" пропускали ровно на один
+// неполный бакет больше, чем задумано.
+// Не через (duration + width - 1) / width: to.Sub(from) на диапазонах длиннее ~292 лет
+// упирается в максимум time.Duration, сумма переполняется и уходит в минус — такой
+// запрос проходил и ResolveGranularity, и ValidateGranularity.
 func ceilBuckets(duration, width time.Duration) int64 {
-	n, d := int64(duration), int64(width)
+	buckets := duration / width
+	if duration%width != 0 {
+		buckets++
+	}
 
-	return (n + d - 1) / d
+	return int64(buckets)
 }
 
 func (g Granularity) Duration() time.Duration {
@@ -107,8 +116,9 @@ type GetLinkAnalyticsQuery struct {
 	Granularity Granularity
 }
 
-// Validate проверяет только структурную корректность запроса — ShortCode, From/To заданы
-// и From раньше To. Проверка гранулярности сюда намеренно не входит: Granularity в
+// Validate проверяет запрос без учёта гранулярности — ShortCode, From/To заданы, From
+// раньше To и период не длиннее MaxAnalyticsDuration. Проверка гранулярности сюда
+// намеренно не входит: Granularity в
 // запросе может быть GranularityAuto, у которого самого по себе нет длительности бакета,
 // сравнивать не с чем, пока ResolveGranularity её не разрешит. См. ValidateGranularity,
 // которая проверяет уже разрешённую гранулярность и вызывается отдельным шагом в service
@@ -128,6 +138,14 @@ func (q GetLinkAnalyticsQuery) Validate() error {
 
 	if !q.From.Before(q.To) {
 		return fmt.Errorf("from must be before to: %w", apperrors.ErrInvalidArgument)
+	}
+
+	if q.To.Sub(q.From) > MaxAnalyticsDuration {
+		return fmt.Errorf(
+			"period must not exceed %d days: %w",
+			MaxAnalyticsDuration/(24*time.Hour),
+			apperrors.ErrInvalidArgument,
+		)
 	}
 
 	return nil

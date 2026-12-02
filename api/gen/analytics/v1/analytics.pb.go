@@ -624,10 +624,11 @@ const file_api_proto_analytics_v1_analytics_proto_rawDesc = "" +
 	"\vclick_count\x18\x02 \x01(\x03R\n" +
 	"clickCount\"R\n" +
 	"\x1aGetLinkClickCountsResponse\x124\n" +
-	"\x06counts\x18\x01 \x03(\v2\x1c.analytics.v1.LinkClickCountR\x06counts\"\xd1\x01\n" +
-	"\x17GetLinkAnalyticsRequest\x12\x1d\n" +
+	"\x06counts\x18\x01 \x03(\v2\x1c.analytics.v1.LinkClickCountR\x06counts\"\xdc\x01\n" +
+	"\x17GetLinkAnalyticsRequest\x12(\n" +
 	"\n" +
-	"short_code\x18\x01 \x01(\tR\tshortCode\x12.\n" +
+	"short_code\x18\x01 \x01(\tB\t\xfaB\x06r\x04\x10\x01\x18\n" +
+	"R\tshortCode\x12.\n" +
 	"\x04from\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12;\n" +
 	"\vgranularity\x18\x04 \x01(\x0e2\x19.analytics.v1.GranularityR\vgranularity\"\xc3\x03\n" +

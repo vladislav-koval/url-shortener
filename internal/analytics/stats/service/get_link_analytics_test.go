@@ -12,7 +12,10 @@ import (
 	"go.uber.org/mock/gomock"
 )
 
-var analyticsBaseTime = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+var (
+	analyticsBaseTime = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	farPast           = time.Date(1, 1, 1, 0, 0, 1, 0, time.UTC)
+)
 
 func TestGetLinkAnalytics_InvalidQuery_NeverCallsRepository(t *testing.T) {
 	validQuery := domain.GetLinkAnalyticsQuery{
@@ -70,10 +73,34 @@ func TestGetLinkAnalytics_InvalidQuery_NeverCallsRepository(t *testing.T) {
 			},
 		},
 		{
-			name: "auto exceeds max points",
+			name: "auto exceeds max duration",
 			mutate: func(q domain.GetLinkAnalyticsQuery) domain.GetLinkAnalyticsQuery {
 				q.Granularity = domain.GranularityAuto
-				q.To = q.From.Add(domain.MaxTimelinePoints*domain.Granularity7Days.Duration() + time.Microsecond)
+				q.To = q.From.Add(domain.MaxAnalyticsDuration + time.Microsecond)
+				return q
+			},
+		},
+		{
+			name: "explicit granularity exceeds max duration",
+			mutate: func(q domain.GetLinkAnalyticsQuery) domain.GetLinkAnalyticsQuery {
+				q.Granularity = domain.Granularity7Days
+				q.To = q.From.Add(domain.MaxAnalyticsDuration + time.Microsecond)
+				return q
+			},
+		},
+		{
+			name: "auto very large range",
+			mutate: func(q domain.GetLinkAnalyticsQuery) domain.GetLinkAnalyticsQuery {
+				q.Granularity = domain.GranularityAuto
+				q.From = farPast
+				return q
+			},
+		},
+		{
+			name: "explicit granularity very large range",
+			mutate: func(q domain.GetLinkAnalyticsQuery) domain.GetLinkAnalyticsQuery {
+				q.Granularity = domain.Granularity5Minutes
+				q.From = farPast
 				return q
 			},
 		},

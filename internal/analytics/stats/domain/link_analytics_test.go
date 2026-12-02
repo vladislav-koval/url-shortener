@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"math"
 	"testing"
 	"time"
 
@@ -8,7 +9,10 @@ import (
 	"github.com/vladislav-koval/url-shortener/internal/platform/apperrors"
 )
 
-var baseTime = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+var (
+	baseTime = time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	farPast  = time.Date(1, 1, 1, 0, 0, 1, 0, time.UTC)
+)
 
 func TestCeilBuckets(t *testing.T) {
 	testCases := []struct {
@@ -46,6 +50,12 @@ func TestCeilBuckets(t *testing.T) {
 			duration: 10*time.Second + time.Microsecond,
 			width:    10 * time.Second,
 			want:     2,
+		},
+		{
+			name:     "max duration",
+			duration: time.Duration(math.MaxInt64),
+			width:    5 * time.Minute,
+			want:     30744574,
 		},
 	}
 
@@ -163,6 +173,20 @@ func TestGetLinkAnalyticsQuery_Validate(t *testing.T) {
 		assert.ErrorIs(t, q.Validate(), apperrors.ErrInvalidArgument)
 	})
 
+	t.Run("exactly max duration", func(t *testing.T) {
+		q := validQuery
+		q.To = q.From.Add(MaxAnalyticsDuration)
+
+		assert.NoError(t, q.Validate())
+	})
+
+	t.Run("max duration plus 1µs", func(t *testing.T) {
+		q := validQuery
+		q.To = q.From.Add(MaxAnalyticsDuration + time.Microsecond)
+
+		assert.ErrorIs(t, q.Validate(), apperrors.ErrInvalidArgument)
+	})
+
 	t.Run("granularity not checked", func(t *testing.T) {
 		q := validQuery
 		q.Granularity = Granularity("bogus")
@@ -196,6 +220,11 @@ func TestValidateGranularity(t *testing.T) {
 		err := ValidateGranularity(Granularity("bogus"), baseTime, baseTime.Add(time.Hour))
 		assert.ErrorIs(t, err, apperrors.ErrInvalidArgument)
 	})
+
+	t.Run("very large range", func(t *testing.T) {
+		err := ValidateGranularity(Granularity5Minutes, farPast, baseTime)
+		assert.ErrorIs(t, err, apperrors.ErrInvalidArgument)
+	})
 }
 
 func TestAutoGranularity_RespectsMaxTimelinePoints(t *testing.T) {
@@ -215,6 +244,13 @@ func TestAutoGranularity_RespectsMaxTimelinePoints(t *testing.T) {
 		assert.Equal(t, Granularity7Days, granularity)
 
 		assert.ErrorIs(t, ValidateGranularity(granularity, baseTime, to), apperrors.ErrInvalidArgument)
+	})
+
+	t.Run("very large range", func(t *testing.T) {
+		granularity := ResolveGranularity(GranularityAuto, farPast, baseTime)
+		assert.Equal(t, Granularity7Days, granularity)
+
+		assert.ErrorIs(t, ValidateGranularity(granularity, farPast, baseTime), apperrors.ErrInvalidArgument)
 	})
 }
 

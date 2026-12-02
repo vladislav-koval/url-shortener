@@ -441,7 +441,16 @@ func (m *GetLinkAnalyticsRequest) validate(all bool) error {
 
 	var errors []error
 
-	// no validation rules for ShortCode
+	if l := utf8.RuneCountInString(m.GetShortCode()); l < 1 || l > 10 {
+		err := GetLinkAnalyticsRequestValidationError{
+			field:  "ShortCode",
+			reason: "value length must be between 1 and 10 runes, inclusive",
+		}
+		if !all {
+			return err
+		}
+		errors = append(errors, err)
+	}
 
 	if all {
 		switch v := interface{}(m.GetFrom()).(type) {

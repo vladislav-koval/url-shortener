@@ -58,7 +58,12 @@ enum BreakdownItemType {
 }
 
 message GetLinkAnalyticsRequest {
-  string short_code = 1;
+  string short_code = 1 [
+    (validate.rules).string = {
+      min_len: 1
+      max_len: 10
+    }
+  ];
   google.protobuf.Timestamp from = 2;
   google.protobuf.Timestamp to = 3;
   Granularity granularity = 4;
