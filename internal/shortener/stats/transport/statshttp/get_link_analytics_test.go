@@ -84,28 +84,113 @@ func TestGetLinkAnalytics_ExplicitToIsUsedAsIs(t *testing.T) {
 	assert.True(t, capturedQuery.To.Equal(wantTo))
 }
 
-func TestGetLinkAnalytics_MissingFrom(t *testing.T) {
+func TestGetLinkAnalytics_GranularityDefaultsToAuto(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	service := mocks.NewMockService(ctrl)
 	handler := NewHTTPHandler(service)
 
+	userID := uuid.New()
+
+	var capturedQuery domain.GetLinkAnalyticsQuery
+
+	service.EXPECT().
+		GetLinkAnalytics(gomock.Any(), gomock.Any(), userID).
+		DoAndReturn(func(_ context.Context, query domain.GetLinkAnalyticsQuery, _ uuid.UUID) (domain.GetLinkAnalyticsResult, error) {
+			capturedQuery = query
+			return domain.GetLinkAnalyticsResult{}, nil
+		}).
+		Times(1)
+
 	w := httptest.NewRecorder()
-	r := newAnalyticsTestRequest(uuid.New(), "abc1234", "")
+	r := newAnalyticsTestRequest(userID, "abc1234", "from=2026-01-01T00:00:00Z")
 
 	handler.GetLinkAnalytics(w, r)
 
-	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, domain.GranularityAuto, capturedQuery.Granularity)
 }
 
-func TestGetLinkAnalytics_InvalidTo(t *testing.T) {
+func TestGetLinkAnalytics_ShortCodeMaxLength(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	service := mocks.NewMockService(ctrl)
 	handler := NewHTTPHandler(service)
 
+	userID := uuid.New()
+
+	var capturedQuery domain.GetLinkAnalyticsQuery
+
+	service.EXPECT().
+		GetLinkAnalytics(gomock.Any(), gomock.Any(), userID).
+		DoAndReturn(func(_ context.Context, query domain.GetLinkAnalyticsQuery, _ uuid.UUID) (domain.GetLinkAnalyticsResult, error) {
+			capturedQuery = query
+			return domain.GetLinkAnalyticsResult{}, nil
+		}).
+		Times(1)
+
 	w := httptest.NewRecorder()
-	r := newAnalyticsTestRequest(uuid.New(), "abc1234", "from=2026-01-01T00:00:00Z&to=not-a-time")
+	r := newAnalyticsTestRequest(userID, "abcDE12345", "from=2026-01-01T00:00:00Z")
 
 	handler.GetLinkAnalytics(w, r)
 
-	assert.Equal(t, http.StatusBadRequest, w.Code)
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Equal(t, "abcDE12345", capturedQuery.ShortCode)
+}
+
+func TestGetLinkAnalytics_InvalidRequest(t *testing.T) {
+	testCases := []struct {
+		name      string
+		shortCode string
+		rawQuery  string
+	}{
+		{
+			name:      "missing short code",
+			shortCode: "",
+			rawQuery:  "from=2026-01-01T00:00:00Z",
+		},
+		{
+			name:      "short code too long",
+			shortCode: "abcDE123456",
+			rawQuery:  "from=2026-01-01T00:00:00Z",
+		},
+		{
+			name:      "short code with invalid characters",
+			shortCode: "abc-123",
+			rawQuery:  "from=2026-01-01T00:00:00Z",
+		},
+		{
+			name:      "missing from",
+			shortCode: "abc1234",
+			rawQuery:  "",
+		},
+		{
+			name:      "invalid from",
+			shortCode: "abc1234",
+			rawQuery:  "from=not-a-time",
+		},
+		{
+			name:      "invalid to",
+			shortCode: "abc1234",
+			rawQuery:  "from=2026-01-01T00:00:00Z&to=not-a-time",
+		},
+		{
+			name:      "invalid granularity",
+			shortCode: "abc1234",
+			rawQuery:  "from=2026-01-01T00:00:00Z&granularity=2m",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			service := mocks.NewMockService(ctrl)
+			handler := NewHTTPHandler(service)
+
+			w := httptest.NewRecorder()
+			r := newAnalyticsTestRequest(uuid.New(), tc.shortCode, tc.rawQuery)
+
+			handler.GetLinkAnalytics(w, r)
+
+			assert.Equal(t, http.StatusBadRequest, w.Code)
+		})
+	}
 }

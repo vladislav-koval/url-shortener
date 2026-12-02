@@ -1,7 +1,9 @@
 package statshttp
 
 import (
+	"fmt"
 	"net/http"
+	"regexp"
 	"time"
 
 	"github.com/vladislav-koval/url-shortener/internal/platform/apperrors"
@@ -12,6 +14,8 @@ import (
 	"github.com/vladislav-koval/url-shortener/internal/shortener/stats/domain"
 )
 
+var shortCodeRe = regexp.MustCompile(`^[0-9a-zA-Z]{1,10}$`)
+
 func (h *Handler) GetLinkAnalytics(w http.ResponseWriter, r *http.Request) {
 	log := logger.FromContext(r.Context())
 	userID := authorization.MustFromContext(r.Context())
@@ -21,6 +25,14 @@ func (h *Handler) GetLinkAnalytics(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		responseHandler.ErrorResponse(err, "failed to get short code path value")
+		return
+	}
+
+	if !shortCodeRe.MatchString(shortCode) {
+		responseHandler.ErrorResponse(
+			fmt.Errorf("invalid short code %q: %w", shortCode, apperrors.ErrInvalidArgument),
+			"invalid short code",
+		)
 		return
 	}
 
