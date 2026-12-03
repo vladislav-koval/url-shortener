@@ -114,10 +114,10 @@ func (mr *MockGRPCClientMockRecorder) GetClickCounts(ctx, shortCodes any) *gomoc
 }
 
 // GetLinkAnalytics mocks base method.
-func (m *MockGRPCClient) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.GetLinkAnalyticsResult, error) {
+func (m *MockGRPCClient) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.LinkAnalytics, error) {
 	m.ctrl.T.Helper()
 	ret := m.ctrl.Call(m, "GetLinkAnalytics", ctx, query)
-	ret0, _ := ret[0].(domain.GetLinkAnalyticsResult)
+	ret0, _ := ret[0].(domain.LinkAnalytics)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }

@@ -824,6 +824,8 @@ func (m *GetLinkAnalyticsResponse) validate(all bool) error {
 		}
 	}
 
+	// no validation rules for Granularity
+
 	if len(errors) > 0 {
 		return GetLinkAnalyticsResponseMultiError(errors)
 	}

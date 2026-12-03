@@ -21,6 +21,7 @@ func toGetLinkAnalyticsResponse(
 	}
 
 	return &analyticsv1.GetLinkAnalyticsResponse{
+		Granularity:      toProtoGranularity(result.Granularity),
 		TotalClicks:      int64(result.TotalClicks),
 		Timeline:         timeline,
 		Countries:        toBreakdown(result.Countries),
@@ -61,6 +62,37 @@ func toProtoBreakdownItemType(t domain.BreakdownItemType) analyticsv1.BreakdownI
 
 	default:
 		return analyticsv1.BreakdownItemType_BREAKDOWN_ITEM_TYPE_UNSPECIFIED
+	}
+}
+
+func toProtoGranularity(g domain.Granularity) analyticsv1.Granularity {
+	switch g {
+	case domain.Granularity5Minutes:
+		return analyticsv1.Granularity_GRANULARITY_5_MINUTES
+
+	case domain.Granularity15Minutes:
+		return analyticsv1.Granularity_GRANULARITY_15_MINUTES
+
+	case domain.Granularity30Minutes:
+		return analyticsv1.Granularity_GRANULARITY_30_MINUTES
+
+	case domain.Granularity1Hour:
+		return analyticsv1.Granularity_GRANULARITY_1_HOUR
+
+	case domain.Granularity6Hours:
+		return analyticsv1.Granularity_GRANULARITY_6_HOURS
+
+	case domain.Granularity12Hours:
+		return analyticsv1.Granularity_GRANULARITY_12_HOURS
+
+	case domain.Granularity1Day:
+		return analyticsv1.Granularity_GRANULARITY_1_DAY
+
+	case domain.Granularity7Days:
+		return analyticsv1.Granularity_GRANULARITY_7_DAYS
+
+	default:
+		return analyticsv1.Granularity_GRANULARITY_UNSPECIFIED
 	}
 }
 

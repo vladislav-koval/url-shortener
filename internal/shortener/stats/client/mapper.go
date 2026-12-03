@@ -30,6 +30,29 @@ func toProtoGranularity(g domain.Granularity) analyticsv1.Granularity {
 	}
 }
 
+func toDomainGranularity(g analyticsv1.Granularity) domain.Granularity {
+	switch g {
+	case analyticsv1.Granularity_GRANULARITY_5_MINUTES:
+		return domain.Granularity5Minutes
+	case analyticsv1.Granularity_GRANULARITY_15_MINUTES:
+		return domain.Granularity15Minutes
+	case analyticsv1.Granularity_GRANULARITY_30_MINUTES:
+		return domain.Granularity30Minutes
+	case analyticsv1.Granularity_GRANULARITY_1_HOUR:
+		return domain.Granularity1Hour
+	case analyticsv1.Granularity_GRANULARITY_6_HOURS:
+		return domain.Granularity6Hours
+	case analyticsv1.Granularity_GRANULARITY_12_HOURS:
+		return domain.Granularity12Hours
+	case analyticsv1.Granularity_GRANULARITY_1_DAY:
+		return domain.Granularity1Day
+	case analyticsv1.Granularity_GRANULARITY_7_DAYS:
+		return domain.Granularity7Days
+	default:
+		return ""
+	}
+}
+
 func toDomainBreakdown(b *analyticsv1.Breakdown) domain.Breakdown {
 	if b == nil {
 		return domain.Breakdown{}
@@ -91,8 +114,9 @@ func toDomainTimeline(
 	return result
 }
 
-func analyticsFromProto(analytics *analyticsv1.GetLinkAnalyticsResponse) domain.GetLinkAnalyticsResult {
-	return domain.GetLinkAnalyticsResult{
+func analyticsFromProto(analytics *analyticsv1.GetLinkAnalyticsResponse) domain.LinkAnalytics {
+	return domain.LinkAnalytics{
+		Granularity:      toDomainGranularity(analytics.GetGranularity()),
 		TotalClicks:      int(analytics.TotalClicks),
 		Timeline:         toDomainTimeline(analytics.Timeline),
 		Countries:        toDomainBreakdown(analytics.Countries),

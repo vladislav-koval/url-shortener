@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/vladislav-koval/url-shortener/internal/analytics/stats/domain"
 	"github.com/vladislav-koval/url-shortener/internal/platform/apperrors"
 	"go.uber.org/mock/gomock"
@@ -152,6 +153,7 @@ func TestGetLinkAnalytics_Successful(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.Equal(t, domain.GetLinkAnalyticsResult{
+		Granularity:      wantGranularity,
 		TotalClicks:      cities.TotalClicks(),
 		Timeline:         timeline,
 		Countries:        countries,
@@ -180,4 +182,46 @@ func TestGetLinkAnalytics_RepositoryError_StopsEarly(t *testing.T) {
 	_, err := svc.GetLinkAnalytics(context.Background(), query)
 
 	assert.ErrorIs(t, err, wantErr)
+}
+
+func TestGetLinkAnalytics_ReturnsResolvedGranularity(t *testing.T) {
+	testCases := []struct {
+		name        string
+		duration    time.Duration
+		granularity domain.Granularity
+		want        domain.Granularity
+	}{
+		{name: "auto short range", duration: time.Hour, granularity: domain.GranularityAuto, want: domain.Granularity5Minutes},
+		{name: "auto week", duration: 7 * 24 * time.Hour, granularity: domain.GranularityAuto, want: domain.Granularity1Hour},
+		{name: "auto year", duration: 365 * 24 * time.Hour, granularity: domain.GranularityAuto, want: domain.Granularity7Days},
+		{name: "explicit is kept", duration: 30 * 24 * time.Hour, granularity: domain.Granularity1Day, want: domain.Granularity1Day},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			repository, svc := initTest(t)
+
+			query := domain.GetLinkAnalyticsQuery{
+				ShortCode:   "abc1234",
+				From:        analyticsBaseTime,
+				To:          analyticsBaseTime.Add(tc.duration),
+				Granularity: tc.granularity,
+			}
+
+			repository.EXPECT().GetCities(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Breakdown{}, nil)
+			repository.EXPECT().GetCountries(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Breakdown{}, nil)
+			repository.EXPECT().GetDevices(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Breakdown{}, nil)
+			repository.EXPECT().GetOperatingSystems(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Breakdown{}, nil)
+			repository.EXPECT().GetBrowsers(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Breakdown{}, nil)
+			repository.EXPECT().GetReferers(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any()).Return(domain.Breakdown{}, nil)
+			repository.EXPECT().
+				GetTimeline(gomock.Any(), gomock.Any(), gomock.Any(), gomock.Any(), tc.want.Duration()).
+				Return(nil, nil)
+
+			result, err := svc.GetLinkAnalytics(context.Background(), query)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, result.Granularity)
+		})
+	}
 }

@@ -46,7 +46,8 @@ type TimelinePoint struct {
 	Clicks      int
 }
 
-type GetLinkAnalyticsResult struct {
+type LinkAnalytics struct {
+	Granularity      Granularity
 	TotalClicks      int
 	Timeline         []TimelinePoint
 	Countries        Breakdown
@@ -55,4 +56,9 @@ type GetLinkAnalyticsResult struct {
 	OperatingSystems Breakdown
 	Browsers         Breakdown
 	Referrers        Breakdown
+}
+
+type GetLinkAnalyticsResult struct {
+	Link      Link
+	Analytics LinkAnalytics
 }
