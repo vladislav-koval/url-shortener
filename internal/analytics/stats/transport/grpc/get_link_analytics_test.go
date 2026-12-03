@@ -75,6 +75,7 @@ func TestGetLinkAnalytics_Successful(t *testing.T) {
 	}
 
 	want := domain.GetLinkAnalyticsResult{
+		Granularity: domain.Granularity5Minutes,
 		TotalClicks: 1,
 		Timeline: []domain.TimelinePoint{
 			{BucketStart: grpcBaseTime, Clicks: 1},
@@ -98,6 +99,7 @@ func TestGetLinkAnalytics_Successful(t *testing.T) {
 	resp, err := handler.GetLinkAnalytics(context.Background(), req)
 
 	assert.NoError(t, err)
+	assert.Equal(t, analyticsv1.Granularity_GRANULARITY_5_MINUTES, resp.GetGranularity())
 	assert.Equal(t, int64(1), resp.GetTotalClicks())
 
 	timeline := resp.GetTimeline()
@@ -109,4 +111,31 @@ func TestGetLinkAnalytics_Successful(t *testing.T) {
 
 	assert.Len(t, resp.GetCountries().GetItems(), 1)
 	assert.Equal(t, "US", resp.GetCountries().GetItems()[0].GetValue())
+}
+
+func TestGranularityMapping_RoundTrip(t *testing.T) {
+	granularities := []domain.Granularity{
+		domain.Granularity5Minutes,
+		domain.Granularity15Minutes,
+		domain.Granularity30Minutes,
+		domain.Granularity1Hour,
+		domain.Granularity6Hours,
+		domain.Granularity12Hours,
+		domain.Granularity1Day,
+		domain.Granularity7Days,
+	}
+
+	for _, g := range granularities {
+		t.Run(string(g), func(t *testing.T) {
+			proto := toProtoGranularity(g)
+
+			assert.NotEqual(t, analyticsv1.Granularity_GRANULARITY_UNSPECIFIED, proto)
+			assert.NotEqual(t, analyticsv1.Granularity_GRANULARITY_AUTO, proto)
+
+			got, err := toDomainGranularity(proto)
+
+			require.NoError(t, err)
+			assert.Equal(t, g, got)
+		})
+	}
 }

@@ -36,7 +36,14 @@ func domainToResponse(page domain.LinkStatsPage) ClickCountResponse {
 	}
 }
 
-type GetLinkAnalyticsResponse struct {
+type Link struct {
+	ShortCode   string `json:"short_code"`
+	OriginalURL string `json:"original_url"`
+	CreatedAt   string `json:"created_at"`
+}
+
+type LinkAnalytics struct {
+	Granularity      string          `json:"granularity"`
 	TotalClicks      int             `json:"total_clicks"`
 	Timeline         []TimelinePoint `json:"timeline"`
 	Countries        Breakdown       `json:"countries"`
@@ -45,6 +52,11 @@ type GetLinkAnalyticsResponse struct {
 	OperatingSystems Breakdown       `json:"operating_systems"`
 	Browsers         Breakdown       `json:"browsers"`
 	Referrers        Breakdown       `json:"referrers"`
+}
+
+type GetLinkAnalyticsResponse struct {
+	Link      Link          `json:"link"`
+	Analytics LinkAnalytics `json:"analytics"`
 }
 
 type TimelinePoint struct {
@@ -63,17 +75,25 @@ type BreakdownItem struct {
 }
 
 func serviceToResponse(
-	analytics domain.GetLinkAnalyticsResult,
+	result domain.GetLinkAnalyticsResult,
 ) GetLinkAnalyticsResponse {
 	return GetLinkAnalyticsResponse{
-		TotalClicks:      analytics.TotalClicks,
-		Timeline:         timelineToResponse(analytics.Timeline),
-		Countries:        breakdownToResponse(analytics.Countries),
-		Cities:           breakdownToResponse(analytics.Cities),
-		Devices:          breakdownToResponse(analytics.Devices),
-		OperatingSystems: breakdownToResponse(analytics.OperatingSystems),
-		Browsers:         breakdownToResponse(analytics.Browsers),
-		Referrers:        breakdownToResponse(analytics.Referrers),
+		Link: Link{
+			ShortCode:   result.Link.ShortCode,
+			OriginalURL: result.Link.OriginalURL,
+			CreatedAt:   result.Link.CreatedAt.Format(time.RFC3339),
+		},
+		Analytics: LinkAnalytics{
+			Granularity:      string(result.Analytics.Granularity),
+			TotalClicks:      result.Analytics.TotalClicks,
+			Timeline:         timelineToResponse(result.Analytics.Timeline),
+			Countries:        breakdownToResponse(result.Analytics.Countries),
+			Cities:           breakdownToResponse(result.Analytics.Cities),
+			Devices:          breakdownToResponse(result.Analytics.Devices),
+			OperatingSystems: breakdownToResponse(result.Analytics.OperatingSystems),
+			Browsers:         breakdownToResponse(result.Analytics.Browsers),
+			Referrers:        breakdownToResponse(result.Analytics.Referrers),
+		},
 	}
 }
 

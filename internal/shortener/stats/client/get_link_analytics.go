@@ -9,7 +9,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
 
-func (gc *Client) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.GetLinkAnalyticsResult, error) {
+func (gc *Client) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.LinkAnalytics, error) {
 	response, err := gc.client.GetLinkAnalytics(ctx, &analyticsv1.GetLinkAnalyticsRequest{
 		ShortCode:   query.ShortCode,
 		From:        timestamppb.New(query.From),
@@ -18,7 +18,7 @@ func (gc *Client) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnal
 	})
 
 	if err != nil {
-		return domain.GetLinkAnalyticsResult{}, fmt.Errorf("could not get link analytics: %w", err)
+		return domain.LinkAnalytics{}, fmt.Errorf("could not get link analytics: %w", err)
 	}
 
 	return analyticsFromProto(response), nil

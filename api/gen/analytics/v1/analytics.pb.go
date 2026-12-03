@@ -363,6 +363,7 @@ type GetLinkAnalyticsResponse struct {
 	OperatingSystems *Breakdown             `protobuf:"bytes,6,opt,name=operating_systems,json=operatingSystems,proto3" json:"operating_systems,omitempty"`
 	Browsers         *Breakdown             `protobuf:"bytes,7,opt,name=browsers,proto3" json:"browsers,omitempty"`
 	Referrers        *Breakdown             `protobuf:"bytes,8,opt,name=referrers,proto3" json:"referrers,omitempty"`
+	Granularity      Granularity            `protobuf:"varint,9,opt,name=granularity,proto3,enum=analytics.v1.Granularity" json:"granularity,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
 }
@@ -451,6 +452,13 @@ func (x *GetLinkAnalyticsResponse) GetReferrers() *Breakdown {
 		return x.Referrers
 	}
 	return nil
+}
+
+func (x *GetLinkAnalyticsResponse) GetGranularity() Granularity {
+	if x != nil {
+		return x.Granularity
+	}
+	return Granularity_GRANULARITY_UNSPECIFIED
 }
 
 type TimelinePoint struct {
@@ -631,7 +639,7 @@ const file_api_proto_analytics_v1_analytics_proto_rawDesc = "" +
 	"R\tshortCode\x12.\n" +
 	"\x04from\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x04from\x12*\n" +
 	"\x02to\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x02to\x12;\n" +
-	"\vgranularity\x18\x04 \x01(\x0e2\x19.analytics.v1.GranularityR\vgranularity\"\xc3\x03\n" +
+	"\vgranularity\x18\x04 \x01(\x0e2\x19.analytics.v1.GranularityR\vgranularity\"\x80\x04\n" +
 	"\x18GetLinkAnalyticsResponse\x12!\n" +
 	"\ftotal_clicks\x18\x01 \x01(\x03R\vtotalClicks\x127\n" +
 	"\btimeline\x18\x02 \x03(\v2\x1b.analytics.v1.TimelinePointR\btimeline\x125\n" +
@@ -640,7 +648,8 @@ const file_api_proto_analytics_v1_analytics_proto_rawDesc = "" +
 	"\adevices\x18\x05 \x01(\v2\x17.analytics.v1.BreakdownR\adevices\x12D\n" +
 	"\x11operating_systems\x18\x06 \x01(\v2\x17.analytics.v1.BreakdownR\x10operatingSystems\x123\n" +
 	"\bbrowsers\x18\a \x01(\v2\x17.analytics.v1.BreakdownR\bbrowsers\x125\n" +
-	"\treferrers\x18\b \x01(\v2\x17.analytics.v1.BreakdownR\treferrers\"f\n" +
+	"\treferrers\x18\b \x01(\v2\x17.analytics.v1.BreakdownR\treferrers\x12;\n" +
+	"\vgranularity\x18\t \x01(\x0e2\x19.analytics.v1.GranularityR\vgranularity\"f\n" +
 	"\rTimelinePoint\x12=\n" +
 	"\fbucket_start\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\vbucketStart\x12\x16\n" +
 	"\x06clicks\x18\x02 \x01(\x03R\x06clicks\">\n" +
@@ -709,18 +718,19 @@ var file_api_proto_analytics_v1_analytics_proto_depIdxs = []int32{
 	8,  // 8: analytics.v1.GetLinkAnalyticsResponse.operating_systems:type_name -> analytics.v1.Breakdown
 	8,  // 9: analytics.v1.GetLinkAnalyticsResponse.browsers:type_name -> analytics.v1.Breakdown
 	8,  // 10: analytics.v1.GetLinkAnalyticsResponse.referrers:type_name -> analytics.v1.Breakdown
-	10, // 11: analytics.v1.TimelinePoint.bucket_start:type_name -> google.protobuf.Timestamp
-	9,  // 12: analytics.v1.Breakdown.items:type_name -> analytics.v1.BreakdownItem
-	1,  // 13: analytics.v1.BreakdownItem.type:type_name -> analytics.v1.BreakdownItemType
-	2,  // 14: analytics.v1.AnalyticsService.GetLinkClickCounts:input_type -> analytics.v1.GetLinkClickCountsRequest
-	5,  // 15: analytics.v1.AnalyticsService.GetLinkAnalytics:input_type -> analytics.v1.GetLinkAnalyticsRequest
-	4,  // 16: analytics.v1.AnalyticsService.GetLinkClickCounts:output_type -> analytics.v1.GetLinkClickCountsResponse
-	6,  // 17: analytics.v1.AnalyticsService.GetLinkAnalytics:output_type -> analytics.v1.GetLinkAnalyticsResponse
-	16, // [16:18] is the sub-list for method output_type
-	14, // [14:16] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	0,  // 11: analytics.v1.GetLinkAnalyticsResponse.granularity:type_name -> analytics.v1.Granularity
+	10, // 12: analytics.v1.TimelinePoint.bucket_start:type_name -> google.protobuf.Timestamp
+	9,  // 13: analytics.v1.Breakdown.items:type_name -> analytics.v1.BreakdownItem
+	1,  // 14: analytics.v1.BreakdownItem.type:type_name -> analytics.v1.BreakdownItemType
+	2,  // 15: analytics.v1.AnalyticsService.GetLinkClickCounts:input_type -> analytics.v1.GetLinkClickCountsRequest
+	5,  // 16: analytics.v1.AnalyticsService.GetLinkAnalytics:input_type -> analytics.v1.GetLinkAnalyticsRequest
+	4,  // 17: analytics.v1.AnalyticsService.GetLinkClickCounts:output_type -> analytics.v1.GetLinkClickCountsResponse
+	6,  // 18: analytics.v1.AnalyticsService.GetLinkAnalytics:output_type -> analytics.v1.GetLinkAnalyticsResponse
+	17, // [17:19] is the sub-list for method output_type
+	15, // [15:17] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_api_proto_analytics_v1_analytics_proto_init() }

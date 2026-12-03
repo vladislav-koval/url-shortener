@@ -15,7 +15,7 @@ func (s *Service) GetLinkAnalytics(
 	query domain.GetLinkAnalyticsQuery,
 	userID uuid.UUID,
 ) (domain.GetLinkAnalyticsResult, error) {
-	_, err := s.repository.GetLinkByShortCodeAndUserID(ctx, query.ShortCode, userID)
+	link, err := s.repository.GetLinkByShortCodeAndUserID(ctx, query.ShortCode, userID)
 
 	if err != nil {
 		if errors.Is(err, apperrors.ErrNotFound) {
@@ -25,9 +25,14 @@ func (s *Service) GetLinkAnalytics(
 		return domain.GetLinkAnalyticsResult{}, fmt.Errorf("get link analytics: %w", err)
 	}
 
-	result, err := s.grpcClient.GetLinkAnalytics(ctx, query)
+	analytics, err := s.grpcClient.GetLinkAnalytics(ctx, query)
 	if err != nil {
 		return domain.GetLinkAnalyticsResult{}, fmt.Errorf("get link analytics: %w", err)
+	}
+
+	result := domain.GetLinkAnalyticsResult{
+		Link:      link,
+		Analytics: analytics,
 	}
 
 	return result, nil

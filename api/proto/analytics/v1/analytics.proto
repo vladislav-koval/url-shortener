@@ -80,6 +80,7 @@ message GetLinkAnalyticsResponse {
   Breakdown operating_systems = 6;
   Breakdown browsers = 7;
   Breakdown referrers = 8;
+  Granularity granularity = 9;
 }
 
 message TimelinePoint {

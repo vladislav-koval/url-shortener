@@ -172,6 +172,7 @@ func ValidateGranularity(granularity Granularity, from, to time.Time) error {
 }
 
 type GetLinkAnalyticsResult struct {
+	Granularity      Granularity
 	TotalClicks      int
 	Timeline         []TimelinePoint
 	Countries        Breakdown

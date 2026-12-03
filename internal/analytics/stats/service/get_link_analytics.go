@@ -59,6 +59,7 @@ func (s *Service) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnal
 	}
 
 	return domain.GetLinkAnalyticsResult{
+		Granularity:      granularity,
 		Cities:           cities,
 		Countries:        countries,
 		Devices:          devices,

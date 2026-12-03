@@ -26,22 +26,30 @@ func TestService_GetLinkAnalytics(t *testing.T) {
 	t.Run("successful", func(t *testing.T) {
 		repository, grpcClient, svc := initTest(t)
 
-		want := domain.GetLinkAnalyticsResult{
+		link := domain.Link{
+			ShortCode:   query.ShortCode,
+			OriginalURL: "https://example.com",
+			CreatedAt:   time.Date(2025, 12, 1, 10, 0, 0, 0, time.UTC),
+		}
+
+		analytics := domain.LinkAnalytics{
 			TotalClicks: 3,
 			Timeline:    []domain.TimelinePoint{{BucketStart: query.From, Clicks: 3}},
 		}
 
 		repository.EXPECT().
 			GetLinkByShortCodeAndUserID(gomock.Any(), query.ShortCode, userID).
-			Return(domain.Link{ShortCode: query.ShortCode}, nil).
+			Return(link, nil).
 			Times(1)
 
 		grpcClient.EXPECT().
 			GetLinkAnalytics(gomock.Any(), query).
-			Return(want, nil).
+			Return(analytics, nil).
 			Times(1)
 
 		actual, err := svc.GetLinkAnalytics(context.Background(), query, userID)
+
+		want := domain.GetLinkAnalyticsResult{Link: link, Analytics: analytics}
 
 		require.NoError(t, err)
 		assert.Equal(t, want, actual)
@@ -98,7 +106,7 @@ func TestService_GetLinkAnalytics(t *testing.T) {
 
 		grpcClient.EXPECT().
 			GetLinkAnalytics(gomock.Any(), query).
-			Return(domain.GetLinkAnalyticsResult{}, expectedErr).
+			Return(domain.LinkAnalytics{}, expectedErr).
 			Times(1)
 
 		actual, err := svc.GetLinkAnalytics(context.Background(), query, userID)
