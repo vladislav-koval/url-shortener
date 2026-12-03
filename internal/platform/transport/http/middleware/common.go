@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/google/uuid"
 	"github.com/vladislav-koval/url-shortener/internal/platform/logger"
+	"github.com/vladislav-koval/url-shortener/internal/platform/requestid"
 	"github.com/vladislav-koval/url-shortener/internal/platform/transport/http/response"
 	"go.uber.org/zap"
 )
@@ -43,14 +43,15 @@ func RequestID() Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			requestID := r.Header.Get(requestIDHeader)
-			if requestID == "" {
-				requestID = uuid.NewString()
+			if !requestid.IsValid(requestID) {
+				requestID = requestid.New()
 			}
 
-			r.Header.Set(requestIDHeader, requestID)
 			w.Header().Set(requestIDHeader, requestID)
 
-			next.ServeHTTP(w, r)
+			ctx := requestid.WithRequestID(r.Context(), requestID)
+
+			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }
@@ -58,10 +59,10 @@ func RequestID() Middleware {
 func Logger(log *logger.Logger) Middleware {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			requestID := r.Header.Get(requestIDHeader)
+			requestID, _ := requestid.FromContext(r.Context())
 
 			l := log.With(
-				zap.String("request_id", requestID),
+				zap.String(requestid.LogKey, requestID),
 				zap.String("url", r.URL.String()),
 			)
 

@@ -16,24 +16,10 @@ type GRPCClient struct {
 }
 
 func NewGRPCClient(cfg Config) (*GRPCClient, error) {
-	retryOpts := []retry.CallOption{
-		retry.WithCodes(codes.Unavailable, codes.DeadlineExceeded, codes.Aborted),
-		retry.WithMax(cfg.MaxRetries),
-		retry.WithPerRetryTimeout(cfg.PerTimeout),
-	}
-
-	logOpts := []logging.Option{
-		logging.WithLogOnEvents(logging.PayloadReceived, logging.PayloadSent),
-	}
-
 	conn, err := grpc.NewClient(
 		cfg.Addr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithChainUnaryInterceptor(
-			interceptor.ClientError(),
-			logging.UnaryClientInterceptor(interceptor.Logging(), logOpts...),
-			retry.UnaryClientInterceptor(retryOpts...),
-		),
+		grpc.WithChainUnaryInterceptor(unaryInterceptors(cfg)...),
 		grpc.WithIdleTimeout(0),
 		grpc.WithDisableServiceConfig(),
 	)
@@ -47,6 +33,25 @@ func NewGRPCClient(cfg Config) (*GRPCClient, error) {
 	return &GRPCClient{
 		conn: conn,
 	}, nil
+}
+
+func unaryInterceptors(cfg Config) []grpc.UnaryClientInterceptor {
+	retryOpts := []retry.CallOption{
+		retry.WithCodes(codes.Unavailable, codes.DeadlineExceeded, codes.Aborted),
+		retry.WithMax(cfg.MaxRetries),
+		retry.WithPerRetryTimeout(cfg.PerTimeout),
+	}
+
+	logOpts := []logging.Option{
+		logging.WithLogOnEvents(logging.PayloadReceived, logging.PayloadSent),
+	}
+
+	return []grpc.UnaryClientInterceptor{
+		interceptor.ClientError(),
+		interceptor.ClientRequestID(),
+		logging.UnaryClientInterceptor(interceptor.Logging(), logOpts...),
+		retry.UnaryClientInterceptor(retryOpts...),
+	}
 }
 
 func (gc *GRPCClient) Conn() grpc.ClientConnInterface {
