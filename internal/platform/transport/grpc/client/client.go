@@ -30,6 +30,7 @@ func NewGRPCClient(cfg Config) (*GRPCClient, error) {
 		cfg.Addr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithChainUnaryInterceptor(
+			interceptor.ClientError(),
 			logging.UnaryClientInterceptor(interceptor.Logging(), logOpts...),
 			retry.UnaryClientInterceptor(retryOpts...),
 		),

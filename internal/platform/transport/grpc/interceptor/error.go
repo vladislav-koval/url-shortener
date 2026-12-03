@@ -37,7 +37,7 @@ func handleError(
 	case errors.Is(err, context.Canceled):
 		return status.Error(codes.Canceled, "request canceled")
 
-	case errors.Is(err, context.DeadlineExceeded):
+	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, apperrors.ErrDeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
 
 	case errors.Is(err, apperrors.ErrNotFound):
@@ -79,6 +79,14 @@ func handleError(
 		)
 
 		return status.Error(codes.PermissionDenied, "permission denied")
+
+	case errors.Is(err, apperrors.ErrUnavailable):
+		log.Error("grpc request failed",
+			zap.String("method", method),
+			zap.Error(err),
+		)
+
+		return status.Error(codes.Unavailable, "unavailable")
 
 	default:
 		log.Error("grpc request failed",

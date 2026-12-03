@@ -96,6 +96,12 @@ func (h *HTTPResponseHandler) logError(err error, msg string) (int, string) {
 	case errors.Is(err, apperrors.ErrUnauthenticated):
 		statusCode, code, logFunc = http.StatusUnauthorized, "unauthenticated", h.log.Warn
 
+	case errors.Is(err, apperrors.ErrUnavailable):
+		statusCode, code, logFunc = http.StatusServiceUnavailable, "unavailable", h.log.Error
+
+	case errors.Is(err, apperrors.ErrDeadlineExceeded):
+		statusCode, code, logFunc = http.StatusGatewayTimeout, "deadline_exceeded", h.log.Error
+
 	default:
 		statusCode, code, logFunc = http.StatusInternalServerError, "internal_error", h.log.Error
 	}
