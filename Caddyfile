@@ -1,12 +1,22 @@
+(shortener) {
+	reverse_proxy shortener:5050 {
+		header_up X-Request-ID {http.request.uuid}
+	}
+}
+
 tiniq.cc, www.tiniq.cc {
+	log {
+		output file /var/log/caddy/access.log
+	}
+
 	@shortcode path_regexp ^/[0-9a-zA-Z]{7}$
 
 	handle @shortcode {
-		reverse_proxy shortener:5050
+		import shortener
 	}
 
 	handle /api/* {
-		reverse_proxy shortener:5050
+		import shortener
 	}
 
 	handle {

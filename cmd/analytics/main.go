@@ -57,6 +57,7 @@ func main() {
 	grpcServer := grpcserver.NewGRPCServer(
 		grpcserver.NewConfigMust(),
 		log,
+		interceptor.RequestID(),
 		interceptor.Validation(),
 		interceptor.Logger(log),
 		interceptor.Error(),
