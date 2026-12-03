@@ -43,6 +43,21 @@ func (m *MockRepository) EXPECT() *MockRepositoryMockRecorder {
 	return m.recorder
 }
 
+// GetLinkByShortCodeAndUserID mocks base method.
+func (m *MockRepository) GetLinkByShortCodeAndUserID(ctx context.Context, shortCode string, userID uuid.UUID) (domain.Link, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetLinkByShortCodeAndUserID", ctx, shortCode, userID)
+	ret0, _ := ret[0].(domain.Link)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetLinkByShortCodeAndUserID indicates an expected call of GetLinkByShortCodeAndUserID.
+func (mr *MockRepositoryMockRecorder) GetLinkByShortCodeAndUserID(ctx, shortCode, userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLinkByShortCodeAndUserID", reflect.TypeOf((*MockRepository)(nil).GetLinkByShortCodeAndUserID), ctx, shortCode, userID)
+}
+
 // GetLinksByUserID mocks base method.
 func (m *MockRepository) GetLinksByUserID(ctx context.Context, userID uuid.UUID, p pagination.Pagination) ([]domain.Link, int, error) {
 	m.ctrl.T.Helper()
@@ -96,4 +111,19 @@ func (m *MockGRPCClient) GetClickCounts(ctx context.Context, shortCodes []string
 func (mr *MockGRPCClientMockRecorder) GetClickCounts(ctx, shortCodes any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetClickCounts", reflect.TypeOf((*MockGRPCClient)(nil).GetClickCounts), ctx, shortCodes)
+}
+
+// GetLinkAnalytics mocks base method.
+func (m *MockGRPCClient) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.GetLinkAnalyticsResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetLinkAnalytics", ctx, query)
+	ret0, _ := ret[0].(domain.GetLinkAnalyticsResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetLinkAnalytics indicates an expected call of GetLinkAnalytics.
+func (mr *MockGRPCClientMockRecorder) GetLinkAnalytics(ctx, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLinkAnalytics", reflect.TypeOf((*MockGRPCClient)(nil).GetLinkAnalytics), ctx, query)
 }

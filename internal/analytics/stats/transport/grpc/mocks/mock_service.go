@@ -41,6 +41,21 @@ func (m *MockService) EXPECT() *MockServiceMockRecorder {
 	return m.recorder
 }
 
+// GetLinkAnalytics mocks base method.
+func (m *MockService) GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.GetLinkAnalyticsResult, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetLinkAnalytics", ctx, query)
+	ret0, _ := ret[0].(domain.GetLinkAnalyticsResult)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetLinkAnalytics indicates an expected call of GetLinkAnalytics.
+func (mr *MockServiceMockRecorder) GetLinkAnalytics(ctx, query any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetLinkAnalytics", reflect.TypeOf((*MockService)(nil).GetLinkAnalytics), ctx, query)
+}
+
 // GetLinkClickCount mocks base method.
 func (m *MockService) GetLinkClickCount(ctx context.Context, shortCodes []string) ([]domain.LinkClickCount, error) {
 	m.ctrl.T.Helper()

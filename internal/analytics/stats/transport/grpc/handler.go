@@ -16,6 +16,7 @@ type Handler struct {
 
 type Service interface {
 	GetLinkClickCount(ctx context.Context, shortCodes []string) ([]domain.LinkClickCount, error)
+	GetLinkAnalytics(ctx context.Context, query domain.GetLinkAnalyticsQuery) (domain.GetLinkAnalyticsResult, error)
 }
 
 func NewHandler(service Service) *Handler {

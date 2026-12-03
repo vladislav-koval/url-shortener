@@ -12,6 +12,7 @@ package mocks
 import (
 	context "context"
 	reflect "reflect"
+	time "time"
 
 	domain "github.com/vladislav-koval/url-shortener/internal/analytics/stats/domain"
 	gomock "go.uber.org/mock/gomock"
@@ -54,4 +55,109 @@ func (m *MockRepository) CountByShortCodes(ctx context.Context, shortCodes []str
 func (mr *MockRepositoryMockRecorder) CountByShortCodes(ctx, shortCodes any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CountByShortCodes", reflect.TypeOf((*MockRepository)(nil).CountByShortCodes), ctx, shortCodes)
+}
+
+// GetBrowsers mocks base method.
+func (m *MockRepository) GetBrowsers(ctx context.Context, shortCode string, from, to time.Time) (domain.Breakdown, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetBrowsers", ctx, shortCode, from, to)
+	ret0, _ := ret[0].(domain.Breakdown)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetBrowsers indicates an expected call of GetBrowsers.
+func (mr *MockRepositoryMockRecorder) GetBrowsers(ctx, shortCode, from, to any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetBrowsers", reflect.TypeOf((*MockRepository)(nil).GetBrowsers), ctx, shortCode, from, to)
+}
+
+// GetCities mocks base method.
+func (m *MockRepository) GetCities(ctx context.Context, shortCode string, from, to time.Time) (domain.Breakdown, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCities", ctx, shortCode, from, to)
+	ret0, _ := ret[0].(domain.Breakdown)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCities indicates an expected call of GetCities.
+func (mr *MockRepositoryMockRecorder) GetCities(ctx, shortCode, from, to any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCities", reflect.TypeOf((*MockRepository)(nil).GetCities), ctx, shortCode, from, to)
+}
+
+// GetCountries mocks base method.
+func (m *MockRepository) GetCountries(ctx context.Context, shortCode string, from, to time.Time) (domain.Breakdown, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetCountries", ctx, shortCode, from, to)
+	ret0, _ := ret[0].(domain.Breakdown)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetCountries indicates an expected call of GetCountries.
+func (mr *MockRepositoryMockRecorder) GetCountries(ctx, shortCode, from, to any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetCountries", reflect.TypeOf((*MockRepository)(nil).GetCountries), ctx, shortCode, from, to)
+}
+
+// GetDevices mocks base method.
+func (m *MockRepository) GetDevices(ctx context.Context, shortCode string, from, to time.Time) (domain.Breakdown, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetDevices", ctx, shortCode, from, to)
+	ret0, _ := ret[0].(domain.Breakdown)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetDevices indicates an expected call of GetDevices.
+func (mr *MockRepositoryMockRecorder) GetDevices(ctx, shortCode, from, to any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetDevices", reflect.TypeOf((*MockRepository)(nil).GetDevices), ctx, shortCode, from, to)
+}
+
+// GetOperatingSystems mocks base method.
+func (m *MockRepository) GetOperatingSystems(ctx context.Context, shortCode string, from, to time.Time) (domain.Breakdown, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetOperatingSystems", ctx, shortCode, from, to)
+	ret0, _ := ret[0].(domain.Breakdown)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetOperatingSystems indicates an expected call of GetOperatingSystems.
+func (mr *MockRepositoryMockRecorder) GetOperatingSystems(ctx, shortCode, from, to any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetOperatingSystems", reflect.TypeOf((*MockRepository)(nil).GetOperatingSystems), ctx, shortCode, from, to)
+}
+
+// GetReferers mocks base method.
+func (m *MockRepository) GetReferers(ctx context.Context, shortCode string, from, to time.Time) (domain.Breakdown, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetReferers", ctx, shortCode, from, to)
+	ret0, _ := ret[0].(domain.Breakdown)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetReferers indicates an expected call of GetReferers.
+func (mr *MockRepositoryMockRecorder) GetReferers(ctx, shortCode, from, to any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetReferers", reflect.TypeOf((*MockRepository)(nil).GetReferers), ctx, shortCode, from, to)
+}
+
+// GetTimeline mocks base method.
+func (m *MockRepository) GetTimeline(ctx context.Context, shortCode string, from, to time.Time, duration time.Duration) ([]domain.TimelinePoint, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetTimeline", ctx, shortCode, from, to, duration)
+	ret0, _ := ret[0].([]domain.TimelinePoint)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetTimeline indicates an expected call of GetTimeline.
+func (mr *MockRepositoryMockRecorder) GetTimeline(ctx, shortCode, from, to, duration any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetTimeline", reflect.TypeOf((*MockRepository)(nil).GetTimeline), ctx, shortCode, from, to, duration)
 }
